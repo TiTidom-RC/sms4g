@@ -13,7 +13,7 @@
 ## Environnement de développement
 
 - **OS dev** : Windows 11 + VS Code, terminal **PowerShell uniquement** (jamais de commandes bash/Linux).
-- **OS cible** : Debian **12 (Bookworm) minimum** (via Jeedom), chaîne `pyenv` + `venv` réutilisée de TVRemote/TTSCast (`resources/install_apt.sh`, Python 3.12.14 pinné, venv dans `resources/venv`).
+- **OS cible** : Debian **12 (Bookworm) minimum** (via Jeedom), chaîne `pyenv` + `venv` réutilisée de TVRemote/TTSCast (`resources/install_apt.sh`, Python 3.12.16 pinné, venv dans `resources/venv`).
 
 ## Workflow Git
 

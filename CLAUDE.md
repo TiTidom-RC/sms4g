@@ -114,10 +114,10 @@ Le workspace contient, à côté de ce dépôt, des dépôts voisins directement
 - Toute entrée provenant du socket ou du callback HTTP doit être authentifiée par l'apikey avant traitement.
 - Les SMS reçus sont des entrées non fiables (routées vers le moteur d'interactions) : ne jamais les exécuter/interpoler sans contrôle.
 
-## Documentation utilisateur (repo voisin `../Documentation`, branche `beta`)
+## Documentation utilisateur (repo voisin `../Documentation`)
 
 - Changelog stable : `../Documentation/fr_FR/sms4g/changelog.md`
 - Changelog beta : `../Documentation/fr_FR/sms4g/beta/changelog.md`
 - Doc utilisateur : `../Documentation/fr_FR/sms4g/index.md`
 - Toujours rédigés pour utilisateurs finaux (pas de jargon technique), voir les instructions du repo `Documentation` pour le format exact (préfixes `[NEW]`/`[UPDATE]`/`[FIX]`/`[SECURITY]`, groupement par thème).
-- Après une évolution fonctionnelle, mettre à jour le changelog beta (et la doc si besoin) directement dans `../Documentation`, sur sa branche `beta` ; commits séparés de ceux de `sms4g`.
+- Après une évolution fonctionnelle, mettre à jour le changelog beta (et la doc si besoin) directement dans `../Documentation` ; commits séparés de ceux de `sms4g`.

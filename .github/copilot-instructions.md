@@ -34,7 +34,7 @@
 - Suivi de version : `sms4g::getPluginVersion()` (lit `plugin_info/info.json`), `sms4g::getPythonVersion()` et `sms4g::getPyEnvVersion()`, appelés depuis `install.php` et `deamon_start()`, affichés en lecture seule dans `configuration.php`.
 - Dépendances Python : `resources/install_apt.sh` (pyenv + venv, chaîne TVRemote/TTSCast) + `resources/requirements.txt` (versions pinnées) — pas de `plugin_info/packages.json` (mécanisme générique Jeedom abandonné au profit du script custom). Toute nouvelle dépendance Python doit être ajoutée à `requirements.txt`, la regex de vérification (`pythonDepString`/`pythonDepNum`) est recalculée automatiquement par `sms4g::getPythonDepFromRequirements()`.
 
-## Documentation utilisateur (repo `Documentation`, branche `beta`)
+## Documentation utilisateur (repo `Documentation`)
 
 - Changelog stable : `Documentation/fr_FR/sms4g/changelog.md`
 - Changelog beta : `Documentation/fr_FR/sms4g/beta/changelog.md`

@@ -18,6 +18,18 @@
 
 require_once dirname(__FILE__) . '/../../../core/php/core.inc.php';
 
+/**
+ * Accès à l'API du plugin limité au serveur local (mode de l'API dans la configuration de Jeedom) : seul le démon
+ * l'utilise, par 127.0.0.1. Réappliqué à chaque mise à jour, journalisé quand il change.
+ */
+function sms4g_restrictApiToLocalhost() {
+	$apiMode = config::byKey('api::sms4g::mode');
+	if ($apiMode != 'localhost') {
+		config::save('api::sms4g::mode', 'localhost');
+		log::add('sms4g', 'info', '[API] Accès à l\'API du plugin limité au serveur local (était : ' . ($apiMode == '' ? 'enable' : $apiMode) . ')');
+	}
+}
+
 function sms4g_install() {
 	$pluginVersion = sms4g::getPluginVersion();
 	config::save('pluginVersion', $pluginVersion, 'sms4g');
@@ -26,10 +38,7 @@ function sms4g_install() {
 
 	sms4g::getPythonDepFromRequirements();
 
-	// Limite l'accès API du plugin à localhost
-	if (config::byKey('api::sms4g::mode') != 'localhost') {
-		config::save('api::sms4g::mode', 'localhost');
-	}
+	sms4g_restrictApiToLocalhost();
 	if (config::byKey('pythonVersion', 'sms4g') == '') {
 		config::save('pythonVersion', '?.?.?', 'sms4g');
 	}
@@ -134,10 +143,7 @@ function sms4g_update() {
 
 	sms4g::getPythonDepFromRequirements();
 
-	// Limite l'accès API du plugin à localhost
-	if (config::byKey('api::sms4g::mode') != 'localhost') {
-		config::save('api::sms4g::mode', 'localhost');
-	}
+	sms4g_restrictApiToLocalhost();
 	if (config::byKey('pythonVersion', 'sms4g') == '') {
 		config::save('pythonVersion', '?.?.?', 'sms4g');
 	}

@@ -84,6 +84,7 @@ Le workspace contient, à côté de ce dépôt, des dépôts voisins directement
 - Python : **3.12**, Ruff uniquement pour le lint, pas de flake8/black. Ne pas reformater massivement les fichiers existants.
 - Tests du démon et de `wwanlib` (faux port série) : dans WSL (Debian 13, Python 3.12.16 par pyenv), comme sur une box ; mise en place : `../Documentation/_docs/dev-environment-wsl.md`. Depuis PowerShell, dans `resources/sms4gd` (WSL reprend le dossier courant) : `wsl -d Debian -- '$HOME/venvs/sms4g/bin/python' -m unittest discover -s tests -t .` (guillemets simples : `$HOME` est remplacé par bash, pas par PowerShell).
 - Nouveaux termes techniques (commandes AT, noms d'options) : les ajouter à `cSpell.words` dans [.vscode/settings.json](.vscode/settings.json) si besoin.
+- JavaScript : écouteurs posés sur un élément qui survit à la navigation (`document`, `document.body`, `window`, une fenêtre `jeeDialog`) : mécanisme du Core, avec une fonction nommée préfixée par l'identifiant du plugin, `document.body.unRegisterEvent('click', 'sms4gPageClick').registerEvent('click', function sms4gPageClick(event) { … })`. Le Core les retire au changement de page, et le retrait par nom évite les doublons quand le script est réexécuté. Jamais de garde `window._…Attached`, ni de fonction rangée sur `window`. Pont jQuery : espace de noms, `$('body').off('evt.sms4gBridge').on('evt.sms4gBridge', …)`.
 
 ## Patterns Jeedom à respecter
 

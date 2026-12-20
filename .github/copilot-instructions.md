@@ -25,6 +25,7 @@
 - Textes documentaires, logs, labels UI : français accepté.
 - PHP **8.2 minimum, sans repli 7.4** (Debian 12 est la cible minimum supportée — premier plugin de cet auteur à abandonner la compatibilité PHP 7.4/Debian 11) ; le code doit aussi fonctionner en PHP 8.4 (Debian 13). Le poste de dev tourne en PHP 8.4 (dans WSL, Debian 13), la version la plus haute, pour faire apparaître les régressions et les `Deprecated` (installation : `../Documentation/_docs/dev-environment-wsl.md`). Les syntaxes 8.0+ (`match`, `str_contains`/`str_starts_with`, named arguments, `enum`, `readonly`, union types) sont donc utilisables librement, sans commentaire `// TODO: PHP X.Y`.
 - Python : Ruff uniquement pour le lint (`ruff.toml`), pas de flake8.
+- JavaScript : écouteurs posés sur un élément qui survit à la navigation (`document`, `document.body`, `window`, une fenêtre `jeeDialog`) : mécanisme du Core, avec une fonction nommée préfixée par l'identifiant du plugin, `document.body.unRegisterEvent('click', 'sms4gPageClick').registerEvent('click', function sms4gPageClick(event) { … })`. Le Core les retire au changement de page, et le retrait par nom évite les doublons quand le script est réexécuté. Jamais de garde `window._…Attached`, ni de fonction rangée sur `window`. Pont jQuery : espace de noms, `$('body').off('evt.sms4gBridge').on('evt.sms4gBridge', …)`.
 
 ## Patterns Jeedom à respecter
 

@@ -34,6 +34,7 @@
 - Toute nouvelle option de configuration du démon doit être ajoutée aux **deux** endroits : `config::byKey(...)` côté PHP (`deamon_start()`) → argument CLI → `argparse` côté `sms4gd.py`, **et** un champ correspondant dans `plugin_info/configuration.php`.
 - Suivi de version : `sms4g::getPluginVersion()` (lit `plugin_info/info.json`), `sms4g::getPythonVersion()` et `sms4g::getPyEnvVersion()`, appelés depuis `install.php` et `deamon_start()`, affichés en lecture seule dans `configuration.php`.
 - Dépendances Python : `resources/install_apt.sh` (pyenv + venv, chaîne TVRemote/TTSCast) + `resources/requirements.txt` (versions pinnées) — pas de `plugin_info/packages.json` (mécanisme générique Jeedom abandonné au profit du script custom). Toute nouvelle dépendance Python doit être ajoutée à `requirements.txt`, la regex de vérification (`pythonDepString`/`pythonDepNum`) est recalculée automatiquement par `sms4g::getPythonDepFromRequirements()`.
+- **Propriétés des classes du plugin qui étendent `eqLogic` ou `cmd`** : leur nom commence toujours par `_`, statiques comprises. Le Core (`DB::getFields`) prend toute autre propriété pour une colonne de la table `eqLogic` ou `cmd`, et la sauvegarde d'un équipement ou d'une commande échoue (« Unknown column … »). Les variables locales et les constantes ne sont pas concernées.
 
 ## Documentation utilisateur (repo `Documentation`)
 

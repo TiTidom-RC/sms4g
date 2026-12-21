@@ -104,6 +104,7 @@ Le workspace contient, à côté de ce dépôt, des dépôts voisins directement
   4. `parser.add_argument(...)` + lecture de `args` dans `sms4gd.py`.
 - Suivi de version : `sms4g::getPluginVersion()` (lit `plugin_info/info.json`), `sms4g::getPythonVersion()` et `sms4g::getPyEnvVersion()`, appelés depuis `install.php` et `deamon_start()`, affichés en lecture seule dans `configuration.php`. Un bump de version se fait dans `pluginVersion` de `info.json`.
 - Dépendances Python : [resources/install_apt.sh](resources/install_apt.sh) (pyenv + venv) + [resources/requirements.txt](resources/requirements.txt) (versions pinnées) — pas de `plugin_info/packages.json`. Toute nouvelle dépendance Python va dans `requirements.txt` ; la regex de vérification (`pythonDepString`/`pythonDepNum`) est recalculée automatiquement par `sms4g::getPythonDepFromRequirements()`.
+- **Propriétés des classes du plugin qui étendent `eqLogic` ou `cmd`** : leur nom commence toujours par `_`, statiques comprises. Le Core (`DB::getFields`) prend toute autre propriété pour une colonne de la table `eqLogic` ou `cmd`, et la sauvegarde d'un équipement ou d'une commande échoue (« Unknown column … »). Les variables locales et les constantes ne sont pas concernées.
 
 ## Sécurité et données sensibles
 

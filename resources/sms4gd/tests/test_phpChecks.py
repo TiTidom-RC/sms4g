@@ -18,6 +18,10 @@ class PhpChecksTest(unittest.TestCase):
                                 timeout=30, check=False)
         self.assertEqual((result.returncode, result.stdout.strip()), (0, 'OK'), result.stdout + result.stderr)
 
+    def testInstallMessages(self):
+        """ Messages d'activation et de mise à jour, sans effacer les autres messages du plugin """
+        self.assertScriptPasses('check_install_messages.php')
+
     def testInstallCleanup(self):
         """ Mise à jour : fichiers de développement laissés par les anciennes versions supprimés """
         self.assertScriptPasses('check_install_cleanup.php')

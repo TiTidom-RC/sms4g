@@ -1,6 +1,6 @@
 <?php
 // Vrai nettoyage d'install.php, sans Jeedom : tout fichier exclu de l'archive (.gitattributes) est supprimé s'il vient d'une ancienne version,
-// et rien d'autre. Ménage fait à chaque mise à jour, même du plugin désactivé (post_plugin_install, depuis Jeedom 4.5, sinon à sa réactivation).
+// et rien d'autre. Ménage fait à chaque mise à jour, même du plugin désactivé (post_plugin_install, depuis Jeedom 4.5).
 // Lancé par les tests du dépôt.
 $root = __DIR__;
 while (!is_file("$root/plugin_info/install.php")) {
@@ -15,13 +15,8 @@ preg_match_all('/^function (\w+)\(.*?^}$/ms', $install, $functions);
 $functions = array_combine($functions[1], $functions[0]);
 $cleanup = (string)key(array_filter($functions, function ($code) { return strpos($code, '$pathsToRemove = ') !== false; }));
 $info = json_decode(file_get_contents("$root/plugin_info/info.json"), true);
-if (substr($cleanup, -20) === '_post_plugin_install') {
-    $called = version_compare($info['require'], '4.5', '>=');
-} else {
-    $called = strpos($functions[$info['id'] . '_install'], "$cleanup();") !== false && strpos($functions[$info['id'] . '_update'], "$cleanup();") !== false;
-}
-if (!$called) {
-    exit("KO ménage non fait à la mise à jour du plugin désactivé : $cleanup");
+if ($cleanup !== $info['id'] . '_post_plugin_install' || version_compare($info['require'], '4.5', '<')) {
+    exit("KO ménage non fait à la mise à jour du plugin désactivé : $cleanup, Jeedom {$info['require']}");
 }
 if (!preg_match('/\$pathsToRemove = .*?\'\[CLEANUP\] \' \. \$cleanupSummary\);/s', $install, $code)) {
     exit('KO nettoyage introuvable dans install.php');

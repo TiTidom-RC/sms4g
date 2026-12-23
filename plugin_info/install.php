@@ -48,6 +48,7 @@ function sms4g_post_plugin_install(): void {
 			$pluginDir . '/.gitattributes',
 			$pluginDir . '/.gitignore',
 			$pluginDir . '/CLAUDE.md',
+			$pluginDir . '/README.md',
 			$pluginDir . '/phpstan.neon.dist',
 			$pluginDir . '/.flake8',
 			$pluginDir . '/ruff.toml',
@@ -82,8 +83,8 @@ function sms4g_post_plugin_install(): void {
 function sms4g_install() {
 	$pluginVersion = sms4g::getPluginVersion();
 	config::save('pluginVersion', $pluginVersion, 'sms4g');
-	message::removeAll('sms4g');
-	message::add('sms4g', 'Installation du plugin SMS 4G (Version : ' . $pluginVersion . ')', null, null);
+	message::removeAll('sms4g', 'install');
+	message::add('sms4g', sprintf(__('Activation du plugin SMS 4G (version %s)', __FILE__), $pluginVersion), '', 'install');
 
 	sms4g::getPythonDepFromRequirements();
 
@@ -186,8 +187,8 @@ function sms4g_update() {
 	$pluginVersion = sms4g::getPluginVersion();
 	config::save('pluginVersion', $pluginVersion, 'sms4g');
 	if (config::byKey('disableUpdateMsg', 'sms4g', '0') === '0') {
-		message::removeAll('sms4g');
-		message::add('sms4g', 'Mise à jour du plugin SMS 4G (Version : ' . $pluginVersion . ')', null, null);
+		message::removeAll('sms4g', 'update');
+		message::add('sms4g', sprintf(__('Mise à jour du plugin SMS 4G (version %s)', __FILE__), $pluginVersion), '', 'update');
 	}
 
 	sms4g::getPythonDepFromRequirements();

@@ -30,6 +30,55 @@ function sms4g_restrictApiToLocalhost() {
 	}
 }
 
+/**
+ * Ménage dans les répertoires du plugin : fichiers d'anciennes versions, que la mise à jour du Core ne supprime pas.
+ *
+ * Appelée par le Core après chaque installation ou mise à jour du plugin, même désactivé, avant sms4g_install ou
+ * sms4g_update. N'utilise pas la classe sms4g : le Core ne la charge pas quand le plugin est désactivé.
+ */
+function sms4g_post_plugin_install(): void {
+	$pluginDir = dirname(__DIR__);
+	try {
+		$pathsToRemove = array(
+			// Accepte fichiers ET répertoires (rm -rf) — ajouter ici les chemins à supprimer à chaque mise à jour
+			// Fichiers de développement livrés par d'anciennes versions (exclus de l'archive)
+			$pluginDir . '/.github',
+			$pluginDir . '/.vscode',
+			$pluginDir . '/tests',
+			$pluginDir . '/.gitattributes',
+			$pluginDir . '/.gitignore',
+			$pluginDir . '/CLAUDE.md',
+			$pluginDir . '/phpstan.neon.dist',
+			$pluginDir . '/.flake8',
+			$pluginDir . '/ruff.toml',
+			$pluginDir . '/resources/sms4gd/tests',
+		);
+		$cleanupRemoved = 0;
+		$cleanupErrors = 0;
+		foreach ($pathsToRemove as $path) {
+			if (file_exists($path)) {
+				$output = array();
+				$returnVar = 0;
+				exec('rm -rf ' . escapeshellarg($path) . ' 2>&1', $output, $returnVar);
+				if ($returnVar !== 0) {
+					$cleanupErrors++;
+					log::add('sms4g', 'warning', '[CLEANUP_KO] Echec suppression "' . $path . '" (Code: ' . $returnVar . ') : ' . implode(' ', $output));
+				} else {
+					$cleanupRemoved++;
+					log::add('sms4g', 'info', '[CLEANUP_OK] Chemin supprimé : ' . $path);
+				}
+			}
+		}
+		$cleanupSummary = count($pathsToRemove) . ' chemin(s) vérifié(s), ' . $cleanupRemoved . ' supprimé(s)';
+		if ($cleanupErrors > 0) {
+			$cleanupSummary .= ', ' . $cleanupErrors . ' erreur(s)';
+		}
+		log::add('sms4g', 'debug', '[CLEANUP] ' . $cleanupSummary);
+	} catch (Exception $e) {
+		log::add('sms4g', 'warning', '[CLEANUP_KO] Erreur lors du nettoyage : ' . $e->getMessage());
+	}
+}
+
 function sms4g_install() {
 	$pluginVersion = sms4g::getPluginVersion();
 	config::save('pluginVersion', $pluginVersion, 'sms4g');

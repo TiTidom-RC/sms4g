@@ -18,6 +18,10 @@ class PhpChecksTest(unittest.TestCase):
                                 timeout=30, check=False)
         self.assertEqual((result.returncode, result.stdout.strip()), (0, 'OK'), result.stdout + result.stderr)
 
+    def testInstallCleanup(self):
+        """ Mise à jour : fichiers de développement laissés par les anciennes versions supprimés """
+        self.assertScriptPasses('check_install_cleanup.php')
+
     def testModemStateLogsTheCauseOfADisconnection(self):
         """ Déconnexion : cause et niveau du log (arrêt du démon, reconnexion abandonnée, erreur définitive), commandes inchangées """
         self.assertScriptPasses('check_modem_state.php')

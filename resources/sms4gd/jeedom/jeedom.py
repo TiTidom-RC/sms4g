@@ -63,11 +63,11 @@ class jeedom_publisher():
     def __init__(self, url: str, apikey: str, connect_timeout: float = 2.0, read_timeout: float = 10.0,
                  retries: int = 3, retry_delay: float = 1.0):
         self._url = url
-        self._apikey = apikey
         self._timeout = (connect_timeout, read_timeout)
         self._retries = retries
         self._retry_delay = retry_delay
         self._session = requests.Session()
+        self._session.headers['X-Api-Key'] = apikey
         self._condition = threading.Condition()
         self._entries: list[tuple[Hashable | None, dict[str, Any]]] = []
         self._sending = False
@@ -77,7 +77,7 @@ class jeedom_publisher():
     def test(self) -> bool:
         """ Checks that Jeedom answers on the callback URL """
         try:
-            response = self._session.get(self._url, params={'apikey': self._apikey}, timeout=self._timeout, verify=False)
+            response = self._session.post(self._url, json={'test': 1}, timeout=self._timeout, verify=False)
         except requests.RequestException as e:
             logging.error('Callback result as a unknown error: %s. Please check your network configuration page', e)
             return False
@@ -165,7 +165,7 @@ class jeedom_publisher():
     def _post(self, body: dict[str, Any]) -> bool:
         logging.debug('Send to jeedom : %s', body)
         try:
-            response = self._session.post(self._url, params={'apikey': self._apikey}, json=body, timeout=self._timeout, verify=False)
+            response = self._session.post(self._url, json=body, timeout=self._timeout, verify=False)
         except requests.RequestException as e:
             logging.debug('Error on send request to jeedom "%s"', e)
             return False

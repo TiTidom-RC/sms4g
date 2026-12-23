@@ -247,6 +247,13 @@ class sms4g extends eqLogic {
 		return $pid > 0 && @posix_getsid($pid) !== false ? $pid : 0;
 	}
 
+	/**
+	 * Clé API du plugin envoyée par le démon dans l'en-tête X-Api-Key.
+	 */
+	public static function checkCallbackApiKey(): bool {
+		return jeedom::apiAccess($_SERVER['HTTP_X_API_KEY'] ?? '', __CLASS__);
+	}
+
 	public static function deamon_info() {
 		$return = array();
 		$return['log'] = 'sms4g';

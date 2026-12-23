@@ -27,11 +27,11 @@
 
 - **PHP** ([core/class/sms4g.class.php](core/class/sms4g.class.php) — étend `eqLogic`/`cmd`) : cycle de vie du démon (`deamon_info`/`deamon_start`/`deamon_stop`), configuration des contacts, envoi de SMS via socket TCP vers le démon.
 - **Démon Python** ([resources/sms4gd/sms4gd.py](resources/sms4gd/sms4gd.py)) : à base de threads (pas d'asyncio), pilote le modem en commandes AT via port série, s'appuie sur la lib modem `wwanlib` ([resources/sms4gd/wwanlib/](resources/sms4gd/wwanlib/), réécriture terminée et mergée dans `dev` en octobre 2026 : historique et décisions dans `../Documentation/_docs/sms4g/rewrite/`) et sur la lib démon Jeedom ([resources/sms4gd/jeedom/jeedom.py](resources/sms4gd/jeedom/jeedom.py)) : copie **propre à ce plugin** (jamais re-synchronisée), nettoyée du code inutilisé et dont l'envoi vers Jeedom (`jeedom_publisher`, file ordonnée, lots, `id` / `time`) remplace `jeedom_com` (DEC-30). Le démon est monté en modules testables : `dispatcher.py` (messages de PHP), `atfilter.py` (filtre des commandes AT du mode diagnostic), `utils.py` (`Config`).
-- **Callback HTTP** ([core/php/jeesms4g.php](core/php/jeesms4g.php)) : point d'entrée appelé par le démon pour remonter messages reçus, accusés de réception, état de connexion. Contrôle d'accès via `jeedom::apiAccess(init('apikey'), 'sms4g')`.
+- **Callback HTTP** ([core/php/jeesms4g.php](core/php/jeesms4g.php)) : point d'entrée appelé par le démon pour remonter messages reçus, accusés de réception, état de connexion. Contrôle d'accès par `sms4g::checkCallbackApiKey()` (clé API dans l'en-tête `X-Api-Key`).
 - **Ajax / UI** : [core/ajax/sms4g.ajax.php](core/ajax/sms4g.ajax.php), [desktop/php/sms4g.php](desktop/php/sms4g.php), [desktop/js/sms4g.js](desktop/js/sms4g.js), configuration plugin dans [plugin_info/configuration.php](plugin_info/configuration.php).
 - **Communication** :
   - PHP → Python : socket TCP sur `127.0.0.1:<socketport>` (défaut `61115`), payload JSON contenant toujours `apikey` (vérifiée côté démon).
-  - Python → PHP : POST HTTP vers `jeesms4g.php?apikey=...` (URL interne `http:127.0.0.1:port:comp`).
+  - Python → PHP : POST HTTP vers `jeesms4g.php`, clé API dans l'en-tête `X-Api-Key`, jamais dans l'adresse (URL interne `http:127.0.0.1:port:comp`).
 
 ### Workspace de dév
 

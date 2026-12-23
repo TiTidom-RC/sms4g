@@ -8,7 +8,6 @@ import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
-from urllib.parse import parse_qs, urlparse
 
 from jeedom.jeedom import jeedom_publisher
 
@@ -29,13 +28,13 @@ class Receiver:
             def log_message(self, *args):
                 pass
 
-            def do_GET(self):
-                self.send_response(200)
-                self.end_headers()
-
             def do_POST(self):
                 body = self.rfile.read(int(self.headers.get('Content-Length', 0)))
-                receiver.apikeys.append(parse_qs(urlparse(self.path).query).get('apikey', [''])[0])
+                if json.loads(body) == {'test': 1}:
+                    self.send_response(200)
+                    self.end_headers()
+                    return
+                receiver.apikeys.append(self.path if 'apikey' in self.path else self.headers.get('X-Api-Key', ''))
                 receiver.posts.append(json.loads(body)['messages'])
                 receiver.arrived.set()
                 if receiver.gate is not None:

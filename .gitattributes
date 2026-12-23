@@ -5,6 +5,7 @@
 # Fichiers de développement : présents dans le dépôt, absents de l'archive installée (zipball GitHub)
 /.github export-ignore
 /.vscode export-ignore
+/tests export-ignore
 /.gitattributes export-ignore
 /.gitignore export-ignore
 /CLAUDE.md export-ignore

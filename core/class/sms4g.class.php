@@ -24,6 +24,10 @@ class sms4g extends eqLogic {
 
 	const PYTHON3_PATH = __DIR__ . '/../../resources/venv/bin/python3';
 	const PYENV_PATH = '/opt/pyenv/bin/pyenv';
+	/** Port du démon par défaut (ordres de Jeedom) */
+	const SOCKET_PORT = '61115';
+	/** Limite d'attente du démarrage du démon, en secondes */
+	private const DAEMON_START_TIMEOUT = 30;
 	// Ce qu'un APN peut contenir (lettres, chiffres, points et tirets) ; vide = fourni par l'opérateur. Rien d'autre ne doit
 	// atteindre la commande AT, où l'APN est écrit entre guillemets (le démon applique la même règle)
 	const APN_PATTERN = '/^[A-Za-z0-9.-]{0,100}$/';
@@ -231,18 +235,22 @@ class sms4g extends eqLogic {
 		return $return;
 	}
 
+	private static function daemonPidFile(): string {
+		return jeedom::getTmpFolder('sms4g') . '/deamon.pid'; // ne PAS modifier
+	}
+
+	/**
+	 * Numéro du démon démarré (son fichier PID est écrit une fois le démarrage réussi), 0 s'il ne tourne pas.
+	 */
+	private static function daemonPid(): int {
+		$pid = (int)@file_get_contents(self::daemonPidFile());
+		return $pid > 0 && @posix_getsid($pid) !== false ? $pid : 0;
+	}
+
 	public static function deamon_info() {
 		$return = array();
 		$return['log'] = 'sms4g';
-		$return['state'] = 'nok';
-		$pid_file = jeedom::getTmpFolder('sms4g') . '/deamon.pid';
-		if (file_exists($pid_file)) {
-			if (@posix_getsid(trim(file_get_contents($pid_file)))) {
-				$return['state'] = 'ok';
-			} else {
-				shell_exec(system::getCmdSudo() . 'rm -rf ' . $pid_file . ' 2>&1 > /dev/null');
-			}
-		}
+		$return['state'] = self::daemonPid() > 0 ? 'ok' : 'nok';
 		$return['launchable'] = 'ok';
 		$port = config::byKey('port', 'sms4g');
 		if ($port == 'none' || $port == '') {
@@ -307,6 +315,7 @@ class sms4g extends eqLogic {
 	}
 
 	public static function deamon_start() {
+		// Toujours, même si le démon est vu arrêté : un démon sans fichier PID garderait le port, et aucun autre ne pourrait démarrer
 		self::deamon_stop();
 		self::getPyEnvVersion();
 		self::getPythonVersion();
@@ -319,13 +328,71 @@ class sms4g extends eqLogic {
 		} catch (\Exception $e) {
 			log::add('sms4g', 'error', '[MODEM] Création de l\'équipement virtuel Modem impossible : ' . $e->getMessage());
 		}
+		$cmd = self::daemonCommand();
+		// Masque apikey, PIN et numéro uniquement dans le log (la commande exécutée ci-dessous garde les vraies valeurs)
+		log::add('sms4g', 'info', 'Lancement démon sms4g : ' . self::maskSecrets($cmd));
+		$launched = (int)exec($cmd . ' & echo $!');
+		$deadline = microtime(true) + self::DAEMON_START_TIMEOUT;
+		while (self::daemonPid() === 0) {
+			// Démon déjà terminé : échec, ou port pris par un autre lancé au même moment, qui finit de démarrer
+			if (@posix_getsid($launched) === false) {
+				$deadline = min($deadline, microtime(true) + 5);
+			}
+			if (microtime(true) >= $deadline) {
+				$conflict = self::portConflict();
+				log::add('sms4g', 'error', $conflict ?? __('Impossible de lancer le démon, vérifiez le log', __FILE__),
+					$conflict === null ? 'unableStartDeamon' : 'unableStartDeamon::port');
+				return false;
+			}
+			usleep(200000);
+		}
+		message::removeAll('sms4g', 'unableStartDeamon', true);
+		return true;
+	}
+
+	/**
+	 * Port du démon déjà pris par un autre plugin ou un autre programme : message qui donne son nom, jamais sa ligne de commande, qui peut
+	 * contenir un secret. null si le port n'est pas en cause.
+	 */
+	private static function portConflict(): ?string {
+		$port = (int)config::byKey('socketport', 'sms4g', self::SOCKET_PORT);
+		// Même ouverture que celle du démon
+		$socket = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
+		if ($socket === false) {
+			return null;
+		}
+		socket_set_option($socket, SOL_SOCKET, SO_REUSEADDR, 1);
+		$inUse = !@socket_bind($socket, '127.0.0.1', $port) && socket_last_error($socket) === SOCKET_EADDRINUSE;
+		socket_close($socket);
+		if (!$inUse) {
+			return null;
+		}
+		// Seuls les numéros des processus sont écrits sur la sortie, le premier suffit
+		$pid = (int)exec(system::getCmdSudo() . 'fuser ' . $port . '/tcp 2>/dev/null');
+		if (preg_match('~/plugins/([\w-]+)/~', (string)@file_get_contents('/proc/' . $pid . '/cmdline'), $match) === 1) {
+			if ($match[1] === 'sms4g') {
+				return null; // démon lancé au même moment, encore en cours de démarrage
+			}
+			return sprintf(__("Le port %s (Port socket interne) est déjà utilisé par le plugin « %s » : changez le port de l'un des deux plugins", __FILE__), $port, $match[1]);
+		}
+		$program = trim((string)@file_get_contents('/proc/' . $pid . '/comm'));
+		if ($program !== '') {
+			return sprintf(__("Le port %s (Port socket interne) est déjà utilisé par le programme « %s » : changez le port de l'un des deux", __FILE__), $port, $program);
+		}
+		return sprintf(__("Le port %s (Port socket interne) est déjà utilisé par un autre programme : changez le port de l'un des deux", __FILE__), $port);
+	}
+
+	/**
+	 * Commande de lancement du démon, sa sortie écrite dans son log. Contient des secrets : jamais journalisée sans maskSecrets().
+	 */
+	private static function daemonCommand(): string {
 		$port = config::byKey('port', 'sms4g');
 		$port = jeedom::getUsbMapping($port);
 		$sms_path = realpath(__DIR__ . '/../../resources/sms4gd');
 		$cmd = self::PYTHON3_PATH . " {$sms_path}/sms4gd.py";
 		$cmd .= ' --device ' . $port;
 		$cmd .= ' --loglevel ' . log::convertLogLevel(log::getLogLevel('sms4g'));
-		$cmd .= ' --socketport ' . config::byKey('socketport', 'sms4g');
+		$cmd .= ' --socketport ' . config::byKey('socketport', 'sms4g', self::SOCKET_PORT);
 		$cmd .= ' --serialrate ' . config::byKey('serialRate', 'sms4g');
 		$cmd .= ' --pin ' . config::byKey('pin', 'sms4g', 'None');
 		$cmd .= ' --smsc ' . config::byKey('smsc', 'sms4g', 'None');
@@ -349,25 +416,8 @@ class sms4g extends eqLogic {
 		$cmd .= ' --autorestart ' . ((config::byKey('selfTestRestart', 'sms4g', 0) == 1) ? 'yes' : 'no');
 		$cmd .= ' --callback ' . network::getNetworkAccess('internal', 'http:127.0.0.1:port:comp') . '/plugins/sms4g/core/php/jeesms4g.php';
 		$cmd .= ' --apikey ' . jeedom::getApiKey('sms4g');
-		$cmd .= ' --pid ' . jeedom::getTmpFolder('sms4g') . '/deamon.pid';
-		// Masque apikey, PIN et numéro uniquement dans le log (la commande exécutée ci-dessous garde les vraies valeurs)
-		log::add('sms4g', 'info', 'Lancement démon sms4g : ' . self::maskSecrets($cmd));
-		$result = exec($cmd . ' >> ' . log::getPathToLog('sms4gd') . ' 2>&1 &');
-		$i = 0;
-		while ($i < 30) {
-			$deamon_info = self::deamon_info();
-			if ($deamon_info['state'] == 'ok') {
-				break;
-			}
-			sleep(1);
-			$i++;
-		}
-		if ($i >= 30) {
-			log::add('sms4g', 'error', 'Impossible de lancer le démon sms4g, vérifiez le port', 'unableStartDeamon');
-			return false;
-		}
-		message::removeByPluginLogicalId('sms4g', 'unableStartDeamon');
-		return true;
+		$cmd .= ' --pid ' . self::daemonPidFile();
+		return $cmd . ' >> ' . log::getPathToLog('sms4gd') . ' 2>&1';
 	}
 
 	/**
@@ -386,23 +436,41 @@ class sms4g extends eqLogic {
 	}
 
 	public static function deamon_stop() {
-		$pid_file = jeedom::getTmpFolder('sms4g') . '/deamon.pid';
-		if (file_exists($pid_file)) {
-			$pid = intval(trim(file_get_contents($pid_file)));
-			if ($pid > 0) {
-				system::kill($pid, false); // SIGTERM seul, sans SIGKILL immédiat
-				for ($i = 0; $i < 30 && file_exists($pid_file); $i++) {
-					usleep(100000); // Attend max 3s que le processus meure
-				}
+		$pid = self::daemonPid();
+		if ($pid > 0) {
+			system::kill($pid, false); // SIGTERM seul, sans SIGKILL immédiat : le démon s'arrête proprement
+			for ($i = 0; $i < 30 && @posix_getsid($pid) !== false; $i++) {
+				usleep(100000); // Attend max 3s que le processus meure
 			}
-			@unlink($pid_file);
 		}
-		system::kill('sms4gd.py'); // SIGKILL de sécurité si zombie
-		system::fuserk(config::byKey('socketport', 'sms4g'));
+		@unlink(self::daemonPidFile());
+		system::kill('sms4gd.py'); // Démon bloqué, en cours de démarrage ou sans fichier PID
+		self::releaseModemPort();
+	}
+
+	/**
+	 * Modem dédié au plugin : un autre programme qui utilise son port est arrêté, et son nom écrit dans le log. Un port série n'est pas un
+	 * verrou : le démon démarrerait, mais ses échanges avec le modem se mélangeraient à ceux de l'autre programme.
+	 */
+	private static function releaseModemPort(): void {
 		$port = config::byKey('port', 'sms4g');
-		if ($port != 'none' && $port != '') {
-			system::fuserk(jeedom::getUsbMapping($port));
+		if ($port == 'none' || $port == '') {
+			return;
 		}
+		$device = jeedom::getUsbMapping($port);
+		if (!file_exists($device)) {
+			return;
+		}
+		// Seuls les numéros des processus sont écrits sur la sortie
+		$pids = preg_split('/\s+/', (string)exec(system::getCmdSudo() . 'fuser ' . escapeshellarg($device) . ' 2>/dev/null'), -1, PREG_SPLIT_NO_EMPTY);
+		foreach ($pids as $pid) {
+			$program = trim((string)@file_get_contents('/proc/' . (int)$pid . '/comm'));
+			$command = (string)@file_get_contents('/proc/' . (int)$pid . '/cmdline');
+			if ($program !== '' && !str_contains($command, 'sms4gd.py')) {
+				log::add('sms4g', 'warning', '[MODEM] Programme « ' . $program . ' » arrêté : il utilisait le port du modem');
+			}
+		}
+		system::fuserk($device);
 	}
 
 	/**
@@ -755,7 +823,7 @@ class sms4g extends eqLogic {
 			$_payload['apikey'] = jeedom::getApiKey('sms4g');
 			$value = json_encode($_payload);
 			$socket = socket_create(AF_INET, SOCK_STREAM, 0);
-			if (@socket_connect($socket, '127.0.0.1', config::byKey('socketport', 'sms4g', '55115')) === false) {
+			if (@socket_connect($socket, '127.0.0.1', config::byKey('socketport', 'sms4g', self::SOCKET_PORT)) === false) {
 				throw new Exception('socket_connect (démon arrêté ?) :: ' . socket_strerror(socket_last_error($socket)));
 			}
 			if (@socket_write($socket, $value, strlen($value)) === false) {

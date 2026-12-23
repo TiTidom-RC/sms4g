@@ -18,6 +18,7 @@
 require_once dirname(__FILE__) . "/../../../../core/php/core.inc.php";
 
 if (!jeedom::apiAccess(init('apikey'), 'sms4g')) {
+	http_response_code(403); // refus vu par le démon, qui vérifie sa clé avant de s'annoncer démarré
 	echo __('Vous n\'êtes pas autorisé à effectuer cette action', __FILE__);
 	die();
 }

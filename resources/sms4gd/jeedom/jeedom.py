@@ -199,8 +199,11 @@ class jeedom_utils():
     def write_pid(path):
         pid = str(os.getpid())
         logging.debug("Writing PID " + pid + " to " + str(path))
-        with open(path, 'w') as pid_file:
+        # En une fois : Jeedom ne lit jamais un fichier incomplet
+        temporary = f'{path}.{pid}'
+        with open(temporary, 'w', encoding='ascii') as pid_file:
             pid_file.write("%s\n" % pid)
+        os.replace(temporary, path)
 
 # ------------------------------------------------------------------------------
 

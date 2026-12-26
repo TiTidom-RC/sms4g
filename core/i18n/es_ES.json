@@ -292,9 +292,6 @@
     },
     "plugins\/sms4g\/plugin_info\/install.php": {
         "Activation du plugin SMS 4G (version %s)": "Activación del complemento SMS 4G (versión %s)",
-        "Mise à jour du plugin SMS 4G (version %s)": "Actualización del complemento SMS 4G (versión %s)",
-        "Une erreur est survenue à l\\'installation automatique des dépendances. Vérifiez les logs et relancez les dépendances manuellement": "Se ha producido un error durante la instalación automática de las dependencias. Comprueba los registros y vuelve a ejecutar las dependencias manualmente.",
-        "Une erreur est survenue à la mise à jour automatique des dépendances. Vérifiez les logs et relancez les dépendances manuellement": "Se ha producido un error al actualizar automáticamente las dependencias. Comprueba los registros y vuelve a ejecutar las dependencias manualmente.",
-        "Veuillez vérifier les dépendances": "Comprueba las dependencias"
+        "Mise à jour du plugin SMS 4G (version %s)": "Actualización del complemento SMS 4G (versión %s)"
     }
 }

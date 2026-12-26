@@ -36,12 +36,16 @@
         "Erreur du modem": "Errore del modem",
         "Expiré": "Scaduto",
         "Expéditeur": "Mittente",
+        "Impossible de lancer le démon, vérifiez le log": "Impossibile avviare il demone, controllare il log",
         "Inconnu": "Sconosciuto",
         "Jeedom n'a pas accès au port du modem": "Jeedom non ha accesso alla porta del modem",
         "La carte SIM demande un code PIN : renseignez-le dans la configuration, puis enregistrez": "La scheda SIM richiede un codice PIN: inseriscilo nella configurazione, quindi salva",
         "Le démon n\\'est pas démarré": "Il servizio non è stato avviato",
         "Le modem signale les SMS reçus et les accusés de réception sur un autre port que celui du plugin : les SMS reçus risquent d\\'arriver en retard et les accusés de réception d\\'être perdus.": "Il modem segnala gli SMS ricevuti e le conferme di ricezione su una porta diversa da quella del plugin: gli SMS ricevuti potrebbero arrivare in ritardo e le conferme di ricezione potrebbero andare perse.",
         "Le modem utilisait déjà cet APN": "Il modem utilizzava già questo APN",
+        "Le port %s (Port socket interne) est déjà utilisé par le plugin « %s » : changez le port de l'un des deux plugins": "La porta %s (porta socket interna) è già utilizzata dal plugin « %s »: modificare la porta di uno dei due plugin",
+        "Le port %s (Port socket interne) est déjà utilisé par le programme « %s » : changez le port de l'un des deux": "La porta %s (porta socket interna) è già utilizzata dal programma « %s »: modificare la porta di uno dei due",
+        "Le port %s (Port socket interne) est déjà utilisé par un autre programme : changez le port de l'un des deux": "La porta %s (porta socket interna) è già in uso da un altro programma: modificare la porta di uno dei due",
         "Le port n'est pas configuré": "La porta non è configurata",
         "Lecture de l\\'APN impossible": "Impossibile leggere la fotocamera digitale",
         "Livré": "Consegnato",
@@ -106,9 +110,6 @@
         "Échec : le SMS est revenu, mais pas son accusé de réception": "Errore: l'SMS è stato inviato, ma non è arrivata la conferma di ricezione",
         "Échec d\\'envoi": "Invio non riuscito",
         "Équipement Modem introuvable : relancez le démon": "Modem non trovato: riavviare il demone"
-    },
-    "plugins\/sms4g\/core\/php\/jeesms4g.php": {
-        "Vous n\\'êtes pas autorisé à effectuer cette action": "Non sei autorizzato a eseguire questa operazione"
     },
     "plugins\/sms4g\/desktop\/js\/sms4g.js": {
         "Afficher": "Visualizza",
@@ -279,7 +280,7 @@
         "Version du Plugin (A indiquer sur Community)": "Versione del plugin (da indicare nella Community)",
         "Vitesse (bauds)": "Velocità (baud)",
         "Vérifier": "Verifica",
-        "[ATTENTION] Ne changez ce paramètre qu'en cas de nécessité. (Défaut = 55115)": "[ATTENZIONE] Modificare questa impostazione solo se necessario. (Impostazione predefinita = 55115)",
+        "[ATTENTION] Ne changez ce paramètre qu'en cas de nécessité. (Défaut = 61115)": "[ATTENZIONE] Modificare questa impostazione solo se necessario. (Impostazione predefinita = 61115)",
         "autre contexte inactif": "altro contesto inattivo",
         "connexion active": "connessione attiva",
         "contexte 1 inactif : celui de l'enregistrement en 4G (modifié par « Changer l'APN »)": "contesto 1 inattivo: quello della registrazione in 4G (modificato da «Cambia l'APN»)",
@@ -290,6 +291,8 @@
         "État du modem": "Stato del modem"
     },
     "plugins\/sms4g\/plugin_info\/install.php": {
+        "Activation du plugin SMS 4G (version %s)": "Attivazione del plugin SMS 4G (versione %s)",
+        "Mise à jour du plugin SMS 4G (version %s)": "Aggiornamento del plugin SMS 4G (versione %s)",
         "Une erreur est survenue à l\\'installation automatique des dépendances. Vérifiez les logs et relancez les dépendances manuellement": "Si è verificato un errore durante l'installazione automatica delle dipendenze. Controllare i log e riavviare manualmente le dipendenze",
         "Une erreur est survenue à la mise à jour automatique des dépendances. Vérifiez les logs et relancez les dépendances manuellement": "Si è verificato un errore durante l'aggiornamento automatico delle dipendenze. Controlla i log e riavvia manualmente le dipendenze",
         "Veuillez vérifier les dépendances": "Si prega di verificare le dipendenze"

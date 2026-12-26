@@ -36,12 +36,16 @@
         "Erreur du modem": "Modem error",
         "Expiré": "Expired",
         "Expéditeur": "Sender",
+        "Impossible de lancer le démon, vérifiez le log": "Unable to start the daemon; check the log",
         "Inconnu": "Unknown",
         "Jeedom n'a pas accès au port du modem": "Jeedom cannot access the modem's port",
         "La carte SIM demande un code PIN : renseignez-le dans la configuration, puis enregistrez": "The SIM card is asking for a PIN: enter it during setup, then save",
         "Le démon n\\'est pas démarré": "The daemon has not started",
         "Le modem signale les SMS reçus et les accusés de réception sur un autre port que celui du plugin : les SMS reçus risquent d\\'arriver en retard et les accusés de réception d\\'être perdus.": "The modem reports received text messages and delivery receipts on a different port than the one used by the plugin: received text messages may arrive late, and delivery receipts may be lost.",
         "Le modem utilisait déjà cet APN": "The modem was already using this APN",
+        "Le port %s (Port socket interne) est déjà utilisé par le plugin « %s » : changez le port de l'un des deux plugins": "Port %s (internal socket port) is already in use by the \"%s\" plugin: change the port for one of the two plugins",
+        "Le port %s (Port socket interne) est déjà utilisé par le programme « %s » : changez le port de l'un des deux": "Port %s (internal socket port) is already in use by the program \"%s\": change the port for one of the two",
+        "Le port %s (Port socket interne) est déjà utilisé par un autre programme : changez le port de l'un des deux": "Port %s (internal socket port) is already in use by another program: change the port for one of the two",
         "Le port n'est pas configuré": "The port is not configured",
         "Lecture de l\\'APN impossible": "Unable to read from the digital camera",
         "Livré": "Delivered",
@@ -106,9 +110,6 @@
         "Échec : le SMS est revenu, mais pas son accusé de réception": "Failure: The text message was sent, but no delivery confirmation was received",
         "Échec d\\'envoi": "Failed to send",
         "Équipement Modem introuvable : relancez le démon": "Modem device not found: restart the daemon"
-    },
-    "plugins\/sms4g\/core\/php\/jeesms4g.php": {
-        "Vous n\\'êtes pas autorisé à effectuer cette action": "You are not authorized to perform this action"
     },
     "plugins\/sms4g\/desktop\/js\/sms4g.js": {
         "Afficher": "View",
@@ -279,7 +280,7 @@
         "Version du Plugin (A indiquer sur Community)": "Plugin Version (Please specify on the Community)",
         "Vitesse (bauds)": "Speed (baud)",
         "Vérifier": "Check",
-        "[ATTENTION] Ne changez ce paramètre qu'en cas de nécessité. (Défaut = 55115)": "[WARNING] Do not change this setting unless necessary. (Default = 55115)",
+        "[ATTENTION] Ne changez ce paramètre qu'en cas de nécessité. (Défaut = 61115)": "[WARNING] Do not change this setting unless necessary. (Default = 61115)",
         "autre contexte inactif": "other inactive context",
         "connexion active": "Active connection",
         "contexte 1 inactif : celui de l'enregistrement en 4G (modifié par « Changer l'APN »)": "Context 1 inactive: 4G registration (modified by “Change APN”)",
@@ -290,6 +291,8 @@
         "État du modem": "Modem Status"
     },
     "plugins\/sms4g\/plugin_info\/install.php": {
+        "Activation du plugin SMS 4G (version %s)": "Enabling the 4G SMS plugin (version %s)",
+        "Mise à jour du plugin SMS 4G (version %s)": "4G SMS Plugin Update (version %s)",
         "Une erreur est survenue à l\\'installation automatique des dépendances. Vérifiez les logs et relancez les dépendances manuellement": "An error occurred during the automatic installation of dependencies. Check the logs and reinstall the dependencies manually.",
         "Une erreur est survenue à la mise à jour automatique des dépendances. Vérifiez les logs et relancez les dépendances manuellement": "An error occurred during the automatic dependency update. Check the logs and update the dependencies manually.",
         "Veuillez vérifier les dépendances": "Please check the dependencies"

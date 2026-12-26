@@ -169,18 +169,6 @@ function sms4g_install() {
 	} catch (\Exception $e) {
 		log::add('sms4g', 'error', '[MODEM] Création de l\'équipement virtuel Modem impossible : ' . $e->getMessage());
 	}
-
-	$dependencyInfo = sms4g::dependancy_info();
-	if (!isset($dependencyInfo['state'])) {
-		message::add('sms4g', __('Veuillez vérifier les dépendances', __FILE__));
-	} elseif ($dependencyInfo['state'] === 'nok') {
-		try {
-			$plugin = plugin::byId('sms4g');
-			$plugin->dependancy_install();
-		} catch (\Throwable $th) {
-			message::add('sms4g', __('Une erreur est survenue à l\'installation automatique des dépendances. Vérifiez les logs et relancez les dépendances manuellement', __FILE__));
-		}
-	}
 }
 
 function sms4g_update() {
@@ -279,18 +267,6 @@ function sms4g_update() {
 		sms4g::manageModemEquipment();
 	} catch (\Exception $e) {
 		log::add('sms4g', 'error', '[MODEM] Création de l\'équipement virtuel Modem impossible : ' . $e->getMessage());
-	}
-
-	$dependencyInfo = sms4g::dependancy_info();
-	if (!isset($dependencyInfo['state'])) {
-		message::add('sms4g', __('Veuillez vérifier les dépendances', __FILE__));
-	} elseif ($dependencyInfo['state'] === 'nok') {
-		try {
-			$plugin = plugin::byId('sms4g');
-			$plugin->dependancy_install();
-		} catch (\Throwable $th) {
-			message::add('sms4g', __('Une erreur est survenue à la mise à jour automatique des dépendances. Vérifiez les logs et relancez les dépendances manuellement', __FILE__));
-		}
 	}
 
 	// Crée les commandes compagnon manquantes sur les équipements SMS créés avant l'ajout de cette fonctionnalité

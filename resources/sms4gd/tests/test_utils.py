@@ -9,7 +9,7 @@ from utils import Config
 class ConfigTest(unittest.TestCase):
     def testDefaults(self):
         config = Config.fromArgs([])
-        self.assertEqual((config.device, config.socketPort, config.cycle, config.pin, config.smsc), (None, 55115, 30.0, None, None))
+        self.assertEqual((config.device, config.socketPort, config.cycle, config.pin, config.smsc), (None, 61115, 30.0, None, None))
         self.assertEqual((config.force4g, config.deliveryReport, config.diagnostic, config.smsTtl), (False, False, False, 3600.0))
 
     def testCommandLineOfDeamonStart(self):

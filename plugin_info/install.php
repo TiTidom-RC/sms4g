@@ -18,18 +18,77 @@
 
 require_once dirname(__FILE__) . '/../../../core/php/core.inc.php';
 
+/**
+ * Accès à l'API du plugin limité au serveur local (mode de l'API dans la configuration de Jeedom) : seul le démon
+ * l'utilise, par 127.0.0.1. Réappliqué à chaque mise à jour, journalisé quand il change.
+ */
+function sms4g_restrictApiToLocalhost() {
+	$apiMode = config::byKey('api::sms4g::mode');
+	if ($apiMode != 'localhost') {
+		config::save('api::sms4g::mode', 'localhost');
+		log::add('sms4g', 'info', '[API] Accès à l\'API du plugin limité au serveur local (était : ' . ($apiMode == '' ? 'enable' : $apiMode) . ')');
+	}
+}
+
+/**
+ * Ménage dans les répertoires du plugin : fichiers d'anciennes versions, que la mise à jour du Core ne supprime pas.
+ *
+ * Appelée par le Core après chaque installation ou mise à jour du plugin, même désactivé, avant sms4g_install ou
+ * sms4g_update. N'utilise pas la classe sms4g : le Core ne la charge pas quand le plugin est désactivé.
+ */
+function sms4g_post_plugin_install(): void {
+	$pluginDir = dirname(__DIR__);
+	try {
+		$pathsToRemove = array(
+			// Accepte fichiers ET répertoires (rm -rf) — ajouter ici les chemins à supprimer à chaque mise à jour
+			// Fichiers de développement livrés par d'anciennes versions (exclus de l'archive)
+			$pluginDir . '/.github',
+			$pluginDir . '/.vscode',
+			$pluginDir . '/tests',
+			$pluginDir . '/.gitattributes',
+			$pluginDir . '/.gitignore',
+			$pluginDir . '/CLAUDE.md',
+			$pluginDir . '/README.md',
+			$pluginDir . '/phpstan.neon.dist',
+			$pluginDir . '/.flake8',
+			$pluginDir . '/ruff.toml',
+			$pluginDir . '/resources/sms4gd/tests',
+		);
+		$cleanupRemoved = 0;
+		$cleanupErrors = 0;
+		foreach ($pathsToRemove as $path) {
+			if (file_exists($path)) {
+				$output = array();
+				$returnVar = 0;
+				exec('rm -rf ' . escapeshellarg($path) . ' 2>&1', $output, $returnVar);
+				if ($returnVar !== 0) {
+					$cleanupErrors++;
+					log::add('sms4g', 'warning', '[CLEANUP_KO] Echec suppression "' . $path . '" (Code: ' . $returnVar . ') : ' . implode(' ', $output));
+				} else {
+					$cleanupRemoved++;
+					log::add('sms4g', 'info', '[CLEANUP_OK] Chemin supprimé : ' . $path);
+				}
+			}
+		}
+		$cleanupSummary = count($pathsToRemove) . ' chemin(s) vérifié(s), ' . $cleanupRemoved . ' supprimé(s)';
+		if ($cleanupErrors > 0) {
+			$cleanupSummary .= ', ' . $cleanupErrors . ' erreur(s)';
+		}
+		log::add('sms4g', 'debug', '[CLEANUP] ' . $cleanupSummary);
+	} catch (Exception $e) {
+		log::add('sms4g', 'warning', '[CLEANUP_KO] Erreur lors du nettoyage : ' . $e->getMessage());
+	}
+}
+
 function sms4g_install() {
 	$pluginVersion = sms4g::getPluginVersion();
 	config::save('pluginVersion', $pluginVersion, 'sms4g');
-	message::removeAll('sms4g');
-	message::add('sms4g', 'Installation du plugin SMS 4G (Version : ' . $pluginVersion . ')', null, null);
+	message::removeAll('sms4g', 'install');
+	message::add('sms4g', sprintf(__('Activation du plugin SMS 4G (version %s)', __FILE__), $pluginVersion), '', 'install');
 
 	sms4g::getPythonDepFromRequirements();
 
-	// Limite l'accès API du plugin à localhost
-	if (config::byKey('api::sms4g::mode') != 'localhost') {
-		config::save('api::sms4g::mode', 'localhost');
-	}
+	sms4g_restrictApiToLocalhost();
 	if (config::byKey('pythonVersion', 'sms4g') == '') {
 		config::save('pythonVersion', '?.?.?', 'sms4g');
 	}
@@ -40,7 +99,7 @@ function sms4g_install() {
 		config::save('port', 'none', 'sms4g');
 	}
 	if (config::byKey('socketport', 'sms4g') == '') {
-		config::save('socketport', '55115', 'sms4g');
+		config::save('socketport', sms4g::SOCKET_PORT, 'sms4g');
 	}
 	if (config::byKey('serialRate', 'sms4g') == '') {
 		config::save('serialRate', '115200', 'sms4g');
@@ -128,16 +187,13 @@ function sms4g_update() {
 	$pluginVersion = sms4g::getPluginVersion();
 	config::save('pluginVersion', $pluginVersion, 'sms4g');
 	if (config::byKey('disableUpdateMsg', 'sms4g', '0') === '0') {
-		message::removeAll('sms4g');
-		message::add('sms4g', 'Mise à jour du plugin SMS 4G (Version : ' . $pluginVersion . ')', null, null);
+		message::removeAll('sms4g', 'update');
+		message::add('sms4g', sprintf(__('Mise à jour du plugin SMS 4G (version %s)', __FILE__), $pluginVersion), '', 'update');
 	}
 
 	sms4g::getPythonDepFromRequirements();
 
-	// Limite l'accès API du plugin à localhost
-	if (config::byKey('api::sms4g::mode') != 'localhost') {
-		config::save('api::sms4g::mode', 'localhost');
-	}
+	sms4g_restrictApiToLocalhost();
 	if (config::byKey('pythonVersion', 'sms4g') == '') {
 		config::save('pythonVersion', '?.?.?', 'sms4g');
 	}
@@ -148,7 +204,7 @@ function sms4g_update() {
 		config::save('port', 'none', 'sms4g');
 	}
 	if (config::byKey('socketport', 'sms4g') == '') {
-		config::save('socketport', '55115', 'sms4g');
+		config::save('socketport', sms4g::SOCKET_PORT, 'sms4g');
 	}
 	if (config::byKey('serialRate', 'sms4g') == '') {
 		config::save('serialRate', '115200', 'sms4g');

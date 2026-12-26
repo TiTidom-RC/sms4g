@@ -27,11 +27,11 @@
 
 - **PHP** ([core/class/sms4g.class.php](core/class/sms4g.class.php) — étend `eqLogic`/`cmd`) : cycle de vie du démon (`deamon_info`/`deamon_start`/`deamon_stop`), configuration des contacts, envoi de SMS via socket TCP vers le démon.
 - **Démon Python** ([resources/sms4gd/sms4gd.py](resources/sms4gd/sms4gd.py)) : à base de threads (pas d'asyncio), pilote le modem en commandes AT via port série, s'appuie sur la lib modem `wwanlib` ([resources/sms4gd/wwanlib/](resources/sms4gd/wwanlib/), réécriture terminée et mergée dans `dev` en octobre 2026 : historique et décisions dans `../Documentation/_docs/sms4g/rewrite/`) et sur la lib démon Jeedom ([resources/sms4gd/jeedom/jeedom.py](resources/sms4gd/jeedom/jeedom.py)) : copie **propre à ce plugin** (jamais re-synchronisée), nettoyée du code inutilisé et dont l'envoi vers Jeedom (`jeedom_publisher`, file ordonnée, lots, `id` / `time`) remplace `jeedom_com` (DEC-30). Le démon est monté en modules testables : `dispatcher.py` (messages de PHP), `atfilter.py` (filtre des commandes AT du mode diagnostic), `utils.py` (`Config`).
-- **Callback HTTP** ([core/php/jeesms4g.php](core/php/jeesms4g.php)) : point d'entrée appelé par le démon pour remonter messages reçus, accusés de réception, état de connexion. Contrôle d'accès via `jeedom::apiAccess(init('apikey'), 'sms4g')`.
+- **Callback HTTP** ([core/php/jeesms4g.php](core/php/jeesms4g.php)) : point d'entrée appelé par le démon pour remonter messages reçus, accusés de réception, état de connexion. Contrôle d'accès par `sms4g::checkCallbackApiKey()` (clé API dans l'en-tête `X-Api-Key`).
 - **Ajax / UI** : [core/ajax/sms4g.ajax.php](core/ajax/sms4g.ajax.php), [desktop/php/sms4g.php](desktop/php/sms4g.php), [desktop/js/sms4g.js](desktop/js/sms4g.js), configuration plugin dans [plugin_info/configuration.php](plugin_info/configuration.php).
 - **Communication** :
-  - PHP → Python : socket TCP sur `127.0.0.1:<socketport>` (défaut `55115`), payload JSON contenant toujours `apikey` (vérifiée côté démon).
-  - Python → PHP : POST HTTP vers `jeesms4g.php?apikey=...` (URL interne `http:127.0.0.1:port:comp`).
+  - PHP → Python : socket TCP sur `127.0.0.1:<socketport>` (défaut `61115`), payload JSON contenant toujours `apikey` (vérifiée côté démon).
+  - Python → PHP : POST HTTP vers `jeesms4g.php`, clé API dans l'en-tête `X-Api-Key`, jamais dans l'adresse (URL interne `http:127.0.0.1:port:comp`).
 
 ### Workspace de dév
 
@@ -80,10 +80,12 @@ Le workspace contient, à côté de ce dépôt, des dépôts voisins directement
 - Textes documentaires, logs, labels UI, commentaires : français accepté (c'est l'usage dans le code existant).
 - Chaînes UI traduisibles : `__('...', __FILE__)` en PHP, `{{...}}` dans les templates `desktop/php`. Rédiger en français, les autres langues sont générées.
 - Indentation : tabulations en PHP (style Core Jeedom), 4 espaces en Python.
-- PHP **8.2 minimum, sans repli 7.4** (Debian 12 est la cible minimum supportée) ; le code doit aussi fonctionner en PHP 8.4 (Debian 13). Le poste de dev tourne en PHP 8.4, la version la plus haute, pour faire apparaître les régressions et les `Deprecated` (installation : `../Documentation/_docs/php-windows-dev.md`). Les syntaxes 8.0+ (`match`, `str_contains`/`str_starts_with`, named arguments, `enum`, `readonly`, union types) sont utilisables librement, sans commentaire `// TODO: PHP X.Y`. Ne pas utiliser de syntaxe > 8.2 (la CI teste 8.2).
+- PHP **8.2 minimum, sans repli 7.4** (Debian 12 est la cible minimum supportée) ; le code doit aussi fonctionner en PHP 8.4 (Debian 13). Le poste de dev tourne en PHP 8.4 (dans WSL, Debian 13), la version la plus haute, pour faire apparaître les régressions et les `Deprecated` (installation : `../Documentation/_docs/dev-environment-wsl.md`). Les syntaxes 8.0+ (`match`, `str_contains`/`str_starts_with`, named arguments, `enum`, `readonly`, union types) sont utilisables librement, sans commentaire `// TODO: PHP X.Y`. Ne pas utiliser de syntaxe > 8.2 (la CI teste 8.2).
 - Python : **3.12**, Ruff uniquement pour le lint, pas de flake8/black. Ne pas reformater massivement les fichiers existants.
-- Tests du démon et de `wwanlib` (faux port série) : `python -m unittest discover -s tests -t .` depuis `resources/sms4gd`.
+- Tests du démon et de `wwanlib` (faux port série) : dans WSL (Debian 13, Python 3.12.16 par pyenv), comme sur une box ; mise en place : `../Documentation/_docs/dev-environment-wsl.md`. Depuis PowerShell, dans `resources/sms4gd` (WSL reprend le dossier courant) : `wsl -d Debian -- '$HOME/venvs/sms4g/bin/python' -m unittest discover -s tests -t .` (guillemets simples : `$HOME` est remplacé par bash, pas par PowerShell).
+- Démarrage, arrêt et fichier PID du démon : modèle commun à tous les plugins (dépôt Documentation, `_docs/daemon-reference.md`) : port ouvert, Jeedom vérifié, fichier PID, puis le modem ; un démon qui ne démarre pas n'envoie aucun état du modem. `deamon_start()` appelle toujours `deamon_stop()`. Un port interne pris par un autre programme est signalé (`portConflict()`), jamais libéré de force ; le port USB du modem, dédié au plugin, l'est (`releaseModemPort()`, avertissement dans le log). Tests : `tests/test_daemonLifecycle.py` et `tests/php/check_daemon_lifecycle.php` (vrai démon, faux Jeedom, aucun modem).
 - Nouveaux termes techniques (commandes AT, noms d'options) : les ajouter à `cSpell.words` dans [.vscode/settings.json](.vscode/settings.json) si besoin.
+- JavaScript : écouteurs posés sur un élément qui survit à la navigation (`document`, `document.body`, `window`, une fenêtre `jeeDialog`) : mécanisme du Core, avec une fonction nommée préfixée par l'identifiant du plugin, `document.body.unRegisterEvent('click', 'sms4gPageClick').registerEvent('click', function sms4gPageClick(event) { … })`. Le Core les retire au changement de page, et le retrait par nom évite les doublons quand le script est réexécuté. Jamais de garde `window._…Attached`, ni de fonction rangée sur `window`. Pont jQuery : espace de noms, `$('body').off('evt.sms4gBridge').on('evt.sms4gBridge', …)`.
 
 ## Patterns Jeedom à respecter
 
@@ -103,6 +105,7 @@ Le workspace contient, à côté de ce dépôt, des dépôts voisins directement
   4. `parser.add_argument(...)` + lecture de `args` dans `sms4gd.py`.
 - Suivi de version : `sms4g::getPluginVersion()` (lit `plugin_info/info.json`), `sms4g::getPythonVersion()` et `sms4g::getPyEnvVersion()`, appelés depuis `install.php` et `deamon_start()`, affichés en lecture seule dans `configuration.php`. Un bump de version se fait dans `pluginVersion` de `info.json`.
 - Dépendances Python : [resources/install_apt.sh](resources/install_apt.sh) (pyenv + venv) + [resources/requirements.txt](resources/requirements.txt) (versions pinnées) — pas de `plugin_info/packages.json`. Toute nouvelle dépendance Python va dans `requirements.txt` ; la regex de vérification (`pythonDepString`/`pythonDepNum`) est recalculée automatiquement par `sms4g::getPythonDepFromRequirements()`.
+- **Propriétés des classes du plugin qui étendent `eqLogic` ou `cmd`** : leur nom commence toujours par `_`, statiques comprises. Le Core (`DB::getFields`) prend toute autre propriété pour une colonne de la table `eqLogic` ou `cmd`, et la sauvegarde d'un équipement ou d'une commande échoue (« Unknown column … »). Les variables locales et les constantes ne sont pas concernées.
 
 ## Sécurité et données sensibles
 
@@ -114,10 +117,10 @@ Le workspace contient, à côté de ce dépôt, des dépôts voisins directement
 - Toute entrée provenant du socket ou du callback HTTP doit être authentifiée par l'apikey avant traitement.
 - Les SMS reçus sont des entrées non fiables (routées vers le moteur d'interactions) : ne jamais les exécuter/interpoler sans contrôle.
 
-## Documentation utilisateur (repo voisin `../Documentation`, branche `beta`)
+## Documentation utilisateur (repo voisin `../Documentation`)
 
 - Changelog stable : `../Documentation/fr_FR/sms4g/changelog.md`
 - Changelog beta : `../Documentation/fr_FR/sms4g/beta/changelog.md`
 - Doc utilisateur : `../Documentation/fr_FR/sms4g/index.md`
 - Toujours rédigés pour utilisateurs finaux (pas de jargon technique), voir les instructions du repo `Documentation` pour le format exact (préfixes `[NEW]`/`[UPDATE]`/`[FIX]`/`[SECURITY]`, groupement par thème).
-- Après une évolution fonctionnelle, mettre à jour le changelog beta (et la doc si besoin) directement dans `../Documentation`, sur sa branche `beta` ; commits séparés de ceux de `sms4g`.
+- Après une évolution fonctionnelle, mettre à jour le changelog beta (et la doc si besoin) directement dans `../Documentation` ; commits séparés de ceux de `sms4g`.

@@ -17,17 +17,33 @@
  */
 require_once dirname(__FILE__) . "/../../../../core/php/core.inc.php";
 
-if (!jeedom::apiAccess(init('apikey'), 'sms4g')) {
-	echo __('Vous n\'êtes pas autorisé à effectuer cette action', __FILE__);
-	die();
+header('Content-Type: application/json');
+if (!sms4g::checkCallbackApiKey()) {
+	log::add('sms4g', 'warning', '[CALLBACK] Access denied (API key or address not allowed)');
+	http_response_code(403); // sans lui, PHP répond 200 et le démon croit sa clé acceptée
+	echo json_encode(['status' => 'error', 'message' => 'Access denied']);
+	exit;
 }
-if (init('test') != '') {
-	echo 'OK';
-	die();
+// Message redirigé (de HTTP vers HTTPS, par exemple) : il arrive en GET, sans son contenu
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+	log::add('sms4g', 'warning', '[CALLBACK] POST expected (HTTP redirection?)');
+	http_response_code(405);
+	header('Allow: POST');
+	echo json_encode(['status' => 'error', 'message' => 'Method not allowed']);
+	exit;
 }
-$result = json_decode(file_get_contents("php://input"), true);
+$body = file_get_contents('php://input');
+$result = json_decode($body, true);
 if (!is_array($result)) {
-	die();
+	log::add('sms4g', 'error', '[CALLBACK] Invalid JSON (' . json_last_error_msg() . ', ' . strlen($body) . ' bytes)');
+	http_response_code(400);
+	echo json_encode(['status' => 'error', 'message' => 'Invalid JSON']);
+	exit;
+}
+// Vérification faite par le démon à son démarrage
+if (isset($result['test'])) {
+	echo json_encode(['status' => 'ok']);
+	exit;
 }
 
 // Protocole v2 : {"messages": [{id, type, time, ...}, ...]} (état de connexion, signal, réseau, réponse AT).

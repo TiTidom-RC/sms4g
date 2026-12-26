@@ -36,12 +36,16 @@
         "Erreur du modem": "Modemfehler",
         "Expiré": "Abgelaufen",
         "Expéditeur": "Absender",
+        "Impossible de lancer le démon, vérifiez le log": "Der Daemon kann nicht gestartet werden. Bitte überprüfen Sie das Protokoll.",
         "Inconnu": "Unbekannt",
         "Jeedom n'a pas accès au port du modem": "Jeedom hat keinen Zugriff auf den Port des Modems",
         "La carte SIM demande un code PIN : renseignez-le dans la configuration, puis enregistrez": "Die SIM-Karte fordert einen PIN-Code an: Geben Sie diesen in den Einstellungen ein und speichern Sie ihn anschließend.",
         "Le démon n\\'est pas démarré": "Der Daemon wurde nicht gestartet",
         "Le modem signale les SMS reçus et les accusés de réception sur un autre port que celui du plugin : les SMS reçus risquent d\\'arriver en retard et les accusés de réception d\\'être perdus.": "Das Modem meldet empfangene SMS und Empfangsbestätigungen über einen anderen Port als den des Plugins: Es besteht die Gefahr, dass empfangene SMS verspätet eintreffen und Empfangsbestätigungen verloren gehen.",
         "Le modem utilisait déjà cet APN": "Das Modem hat diesen APN bereits verwendet",
+        "Le port %s (Port socket interne) est déjà utilisé par le plugin « %s » : changez le port de l'un des deux plugins": "Der Port %s (interner Socket-Port) wird bereits vom Plugin „%s“ verwendet: Ändern Sie den Port eines der beiden Plugins.",
+        "Le port %s (Port socket interne) est déjà utilisé par le programme « %s » : changez le port de l'un des deux": "Der Port %s (interner Socket-Port) wird bereits vom Programm „%s“ verwendet: Ändern Sie den Port eines der beiden Programme.",
+        "Le port %s (Port socket interne) est déjà utilisé par un autre programme : changez le port de l'un des deux": "Der Port %s (interner Socket-Port) wird bereits von einem anderen Programm verwendet: Ändern Sie den Port eines der beiden Programme.",
         "Le port n'est pas configuré": "Der Port ist nicht konfiguriert",
         "Lecture de l\\'APN impossible": "Das Lesen der Digitalkamera ist nicht möglich",
         "Livré": "Geliefert",
@@ -106,9 +110,6 @@
         "Échec : le SMS est revenu, mais pas son accusé de réception": "Fehler: Die SMS wurde gesendet, aber es wurde keine Empfangsbestätigung zurückgesendet",
         "Échec d\\'envoi": "Fehler beim Senden",
         "Équipement Modem introuvable : relancez le démon": "Modem-Gerät nicht gefunden: Starten Sie den Daemon neu"
-    },
-    "plugins\/sms4g\/core\/php\/jeesms4g.php": {
-        "Vous n\\'êtes pas autorisé à effectuer cette action": "Sie sind nicht berechtigt, diese Aktion auszuführen"
     },
     "plugins\/sms4g\/desktop\/js\/sms4g.js": {
         "Afficher": "Anzeigen",
@@ -279,7 +280,7 @@
         "Version du Plugin (A indiquer sur Community)": "Plugin-Version (bitte in der Community angeben)",
         "Vitesse (bauds)": "Geschwindigkeit (Baud)",
         "Vérifier": "Überprüfen",
-        "[ATTENTION] Ne changez ce paramètre qu'en cas de nécessité. (Défaut = 55115)": "[ACHTUNG] Ändern Sie diese Einstellung nur, wenn es unbedingt notwendig ist. (Standardwert = 55115)",
+        "[ATTENTION] Ne changez ce paramètre qu'en cas de nécessité. (Défaut = 61115)": "[ACHTUNG] Ändern Sie diese Einstellung nur, wenn es unbedingt erforderlich ist. (Standardwert = 61115)",
         "autre contexte inactif": "anderer inaktiver Kontext",
         "connexion active": "Aktive Verbindung",
         "contexte 1 inactif : celui de l'enregistrement en 4G (modifié par « Changer l'APN »)": "Kontext 1 inaktiv: der für die 4G-Registrierung (geändert über „APN ändern“)",
@@ -290,6 +291,8 @@
         "État du modem": "Modemstatus"
     },
     "plugins\/sms4g\/plugin_info\/install.php": {
+        "Activation du plugin SMS 4G (version %s)": "Aktivierung des 4G-SMS-Plugins (Version %s)",
+        "Mise à jour du plugin SMS 4G (version %s)": "Update des 4G-SMS-Plugins (Version %s)",
         "Une erreur est survenue à l\\'installation automatique des dépendances. Vérifiez les logs et relancez les dépendances manuellement": "Bei der automatischen Installation der Abhängigkeiten ist ein Fehler aufgetreten. Überprüfen Sie die Protokolle und führen Sie die Installation der Abhängigkeiten manuell erneut durch.",
         "Une erreur est survenue à la mise à jour automatique des dépendances. Vérifiez les logs et relancez les dépendances manuellement": "Bei der automatischen Aktualisierung der Abhängigkeiten ist ein Fehler aufgetreten. Überprüfen Sie die Protokolle und führen Sie die Aktualisierung der Abhängigkeiten manuell erneut durch.",
         "Veuillez vérifier les dépendances": "Bitte überprüfen Sie die Abhängigkeiten"

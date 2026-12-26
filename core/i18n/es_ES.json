@@ -36,12 +36,16 @@
         "Erreur du modem": "Error del módem",
         "Expiré": "Caducado",
         "Expéditeur": "Remitente",
+        "Impossible de lancer le démon, vérifiez le log": "No se puede iniciar el demonio; comprueba el registro",
         "Inconnu": "Desconocido",
         "Jeedom n'a pas accès au port du modem": "Jeedom no tiene acceso al puerto del módem",
         "La carte SIM demande un code PIN : renseignez-le dans la configuration, puis enregistrez": "La tarjeta SIM solicita un código PIN: introdúcelo en la configuración y, a continuación, guárdalo",
         "Le démon n\\'est pas démarré": "El demonio no se ha iniciado",
         "Le modem signale les SMS reçus et les accusés de réception sur un autre port que celui du plugin : les SMS reçus risquent d\\'arriver en retard et les accusés de réception d\\'être perdus.": "El módem notifica los SMS recibidos y los acuses de recibo en un puerto distinto al del complemento: los SMS recibidos pueden llegar con retraso y los acuses de recibo pueden perderse.",
         "Le modem utilisait déjà cet APN": "El módem ya utilizaba este APN",
+        "Le port %s (Port socket interne) est déjà utilisé par le plugin « %s » : changez le port de l'un des deux plugins": "El puerto %s (puerto de socket interno) ya está siendo utilizado por el complemento «%s»: cambia el puerto de uno de los dos complementos",
+        "Le port %s (Port socket interne) est déjà utilisé par le programme « %s » : changez le port de l'un des deux": "El puerto %s (puerto de socket interno) ya está siendo utilizado por el programa «%s»: cambia el puerto de uno de los dos",
+        "Le port %s (Port socket interne) est déjà utilisé par un autre programme : changez le port de l'un des deux": "El puerto %s (puerto de socket interno) ya está siendo utilizado por otro programa: cambia el puerto de uno de los dos",
         "Le port n'est pas configuré": "El puerto no está configurado",
         "Lecture de l\\'APN impossible": "No se puede leer la cámara digital",
         "Livré": "Entregado",
@@ -106,9 +110,6 @@
         "Échec : le SMS est revenu, mais pas son accusé de réception": "Error: el SMS se ha recibido, pero no el acuse de recibo",
         "Échec d\\'envoi": "Error al enviar",
         "Équipement Modem introuvable : relancez le démon": "No se encuentra el equipo «Modem»: reinicia el demonio"
-    },
-    "plugins\/sms4g\/core\/php\/jeesms4g.php": {
-        "Vous n\\'êtes pas autorisé à effectuer cette action": "No tiene permiso para realizar esta acción"
     },
     "plugins\/sms4g\/desktop\/js\/sms4g.js": {
         "Afficher": "Ver",
@@ -279,7 +280,7 @@
         "Version du Plugin (A indiquer sur Community)": "Versión del complemento (indícala en la comunidad)",
         "Vitesse (bauds)": "Velocidad (baudios)",
         "Vérifier": "Comprobar",
-        "[ATTENTION] Ne changez ce paramètre qu'en cas de nécessité. (Défaut = 55115)": "[ATENCIÓN] No modifique este parámetro a menos que sea necesario. (Valor por defecto = 55115)",
+        "[ATTENTION] Ne changez ce paramètre qu'en cas de nécessité. (Défaut = 61115)": "[ATENCIÓN] No modifique este parámetro salvo que sea necesario. (Valor por defecto = 61115)",
         "autre contexte inactif": "otro contexto inactivo",
         "connexion active": "conexión activa",
         "contexte 1 inactif : celui de l'enregistrement en 4G (modifié par « Changer l'APN »)": "contexto 1 inactivo: el de la grabación en 4G (modificado mediante «Cambiar el APN»)",
@@ -290,6 +291,8 @@
         "État du modem": "Estado del módem"
     },
     "plugins\/sms4g\/plugin_info\/install.php": {
+        "Activation du plugin SMS 4G (version %s)": "Activación del complemento SMS 4G (versión %s)",
+        "Mise à jour du plugin SMS 4G (version %s)": "Actualización del complemento SMS 4G (versión %s)",
         "Une erreur est survenue à l\\'installation automatique des dépendances. Vérifiez les logs et relancez les dépendances manuellement": "Se ha producido un error durante la instalación automática de las dependencias. Comprueba los registros y vuelve a ejecutar las dependencias manualmente.",
         "Une erreur est survenue à la mise à jour automatique des dépendances. Vérifiez les logs et relancez les dépendances manuellement": "Se ha producido un error al actualizar automáticamente las dependencias. Comprueba los registros y vuelve a ejecutar las dependencias manualmente.",
         "Veuillez vérifier les dépendances": "Comprueba las dependencias"

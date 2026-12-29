@@ -24,7 +24,7 @@ class Config:
     """ Settings of the daemon, read from the command line given by ``deamon_start()`` """
 
     device: str | None = None
-    socketPort: int = 55115
+    socketPort: int = 61115
     socketHost: str = '127.0.0.1'
     logLevel: str = 'error'
     callback: str = ''

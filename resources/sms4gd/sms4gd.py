@@ -184,7 +184,7 @@ def handler(signum=None, frame=None):
     _stopEvent.set()
 
 
-def shutdown():
+def shutdown(exitCode=0):
     logging.info("Shutting down daemon, cleaning up before exit")
     try:
         if dispatcher:
@@ -203,7 +203,11 @@ def shutdown():
         publisher.stop()
     logging.debug("Removing PID file %s", config.pidFile)
     try:
-        os.remove(config.pidFile)
+        # Fichier d'un autre démon (démarrage refusé, port déjà pris) : laissé, sinon Jeedom croirait l'autre arrêté
+        with open(config.pidFile, encoding='ascii') as pidFile:
+            owner = pidFile.read().strip()
+        if owner == str(os.getpid()):
+            os.remove(config.pidFile)
     except Exception:
         pass
     try:
@@ -211,9 +215,9 @@ def shutdown():
             socketServer.close()
     except Exception:
         pass
-    logging.debug("Exit 0")
+    logging.info("Exit %d", exitCode)
     sys.stdout.flush()
-    os._exit(0)
+    os._exit(exitCode)
 
 # ----------------------------------------------------------------------------
 
@@ -258,22 +262,26 @@ def main():
 
     if config.device is None:
         logging.error('No device found')
-        shutdown()
+        shutdown(1)
 
     signal.signal(signal.SIGINT, handler)
     signal.signal(signal.SIGTERM, handler)
 
+    exitCode = 0
     try:
-        jeedom_utils.write_pid(str(config.pidFile))
+        # Ordre commun aux démons des plugins : port ouvert (déjà pris : exception), Jeedom vérifié, fichier PID écrit (Jeedom voit alors le
+        # démon démarré), puis le modem. publisher n'est défini qu'ensuite : un démon qui ne démarre pas n'envoie aucun état du modem, qu'un
+        # autre démon peut utiliser
+        socketServer = jeedom_socket(port=config.socketPort, address=config.socketHost)
+        socketServer.open()
         candidate = jeedom_publisher(config.callback, config.apikey)
         if not candidate.test():
             logging.error('Network communication issues. Please fix your Jeedom network configuration.')
             candidate.stop()
-            shutdown()
+            shutdown(1)
+        jeedom_utils.write_pid(str(config.pidFile))
         publisher = candidate
         publisher.start()
-        socketServer = jeedom_socket(port=config.socketPort, address=config.socketHost)
-        socketServer.open()
         logging.info("Daemon started, socket ready to receive commands from Jeedom")
         modem = Modem(
             str(config.device), config.serialRate, pin=config.pin,
@@ -304,7 +312,8 @@ def main():
     except Exception as e:
         logging.error('Fatal error : %s', e)
         logging.debug(traceback.format_exc())
-    shutdown()
+        exitCode = 1
+    shutdown(exitCode)
 
 
 if __name__ == '__main__':

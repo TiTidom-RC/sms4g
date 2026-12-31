@@ -24,7 +24,7 @@ Avec ce plugin vous pouvez être notifié par SMS, poser une question ou déclen
 
 - Une clé ou un modem GSM/4G compatible (SimCom, Quectel, Huawei...) avec une carte SIM active
 - Accès série exposé sous `/dev/serial/by-id/...` ou `/dev/ttyUSB*`
-- **Jeedom 4.6.1 minimum**
+- **Jeedom 4.6.3 minimum**
 - **Debian 12 (Bookworm) minimum** — ce plugin ne prend pas en charge Debian 11
 
 ## ⚙️ Architecture

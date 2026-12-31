@@ -489,7 +489,7 @@ if (!isConnect('admin')) {
     const ownNumberInput = document.querySelector('.configKey[data-l1key="ownNumber"]')
     let ownNumberTimeout = null
 
-    // Le Core envoie les événements des plugins avec jQuery quand il est chargé (4.6.1 : toujours). Depuis 4.6.2 la liste
+    // Le Core envoie les événements des plugins avec jQuery quand il est chargé (4.6 : toujours). En 4.7, la liste
     // jeedom.vanillaEvents les envoie en CustomEvent : on y inscrit les événements. Sinon, le pont jQuery → CustomEvent de TVRemote,
     // seul endroit du plugin où jQuery intervient (un pont par événement, posé une seule fois).
     // Une page ouverte avant la mise à jour du plugin a déjà posé le pont de sms4g::ownNumber (ancien drapeau)

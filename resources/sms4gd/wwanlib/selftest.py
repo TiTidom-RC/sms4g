@@ -114,6 +114,8 @@ class SelfTest:
         """ Runs the test (blocks up to about ``sendTimeout`` + ``timeout``) and publishes its result. A test that was
         not even tried because the modem is not connected is not published when it comes from the schedule. """
         result = self._attempt()
+        if self._stop.is_set() and result.status != 'ok':
+            return result  # interrupted by ``stop``: it says nothing of the modem, neither published nor followed by a restart
         if result.status in ('noReception', 'noReceipt'):
             result = self._react(result)
         if not (scheduled and result.status == 'skipped' and result.reason == NOT_CONNECTED):

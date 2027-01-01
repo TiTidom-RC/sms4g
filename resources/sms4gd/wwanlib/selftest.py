@@ -41,6 +41,7 @@ class _Run:
         self.token = token
         self.sent = False
         self.failed: str | None = None
+        self.lastError = ''  # why the SMS still in the queue could not leave
         self.received = False
         self.reported = False
 
@@ -143,6 +144,8 @@ class SelfTest:
                 self._cond.wait_for(lambda: run.sent or run.failed is not None or self._stop.is_set(), self._sendTimeout)
                 if run.failed is not None:
                     return finish('skipped', f'the SMS could not be sent ({run.failed})')
+                if not run.sent and run.lastError:
+                    return finish('skipped', f'the SMS could not be sent ({run.lastError})')
                 if not run.sent:
                     return finish('skipped', 'the SMS stayed in the queue')
                 self._cond.wait_for(lambda: self._complete(run) or self._stop.is_set(), self._timeout)
@@ -209,4 +212,6 @@ class SelfTest:
                 run.reported = True
             elif isinstance(event, (SmsFailed, SmsExpired)):
                 run.failed = event.reason
+            elif isinstance(event, SmsQueued):
+                run.lastError = event.reason
             self._cond.notify_all()

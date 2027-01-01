@@ -30,6 +30,10 @@ class PhpChecksTest(unittest.TestCase):
         """ Déconnexion : cause et niveau du log (arrêt du démon, reconnexion abandonnée, erreur définitive), commandes inchangées """
         self.assertScriptPasses('check_modem_state.php')
 
+    def testSelfTestResult(self):
+        """ Auto-test : texte court dans la commande, détail dans le log et le centre de messages, un seul message par échec """
+        self.assertScriptPasses('check_self_test.php')
+
 
 class DefaultPortTest(unittest.TestCase):
     def read(self, relativePath):

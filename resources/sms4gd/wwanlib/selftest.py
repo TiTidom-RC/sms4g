@@ -41,6 +41,7 @@ class _Run:
         self.token = token
         self.sent = False
         self.failed: str | None = None
+        self.lastError = ''  # why the SMS still in the queue could not leave
         self.received = False
         self.reported = False
 
@@ -113,6 +114,8 @@ class SelfTest:
         """ Runs the test (blocks up to about ``sendTimeout`` + ``timeout``) and publishes its result. A test that was
         not even tried because the modem is not connected is not published when it comes from the schedule. """
         result = self._attempt()
+        if self._stop.is_set() and result.status != 'ok':
+            return result  # interrupted by ``stop``: it says nothing of the modem, neither published nor followed by a restart
         if result.status in ('noReception', 'noReceipt'):
             result = self._react(result)
         if not (scheduled and result.status == 'skipped' and result.reason == NOT_CONNECTED):
@@ -143,6 +146,8 @@ class SelfTest:
                 self._cond.wait_for(lambda: run.sent or run.failed is not None or self._stop.is_set(), self._sendTimeout)
                 if run.failed is not None:
                     return finish('skipped', f'the SMS could not be sent ({run.failed})')
+                if not run.sent and run.lastError:
+                    return finish('skipped', f'the SMS could not be sent ({run.lastError})')
                 if not run.sent:
                     return finish('skipped', 'the SMS stayed in the queue')
                 self._cond.wait_for(lambda: self._complete(run) or self._stop.is_set(), self._timeout)
@@ -209,4 +214,6 @@ class SelfTest:
                 run.reported = True
             elif isinstance(event, (SmsFailed, SmsExpired)):
                 run.failed = event.reason
+            elif isinstance(event, SmsQueued):
+                run.lastError = event.reason
             self._cond.notify_all()

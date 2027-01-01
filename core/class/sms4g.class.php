@@ -1175,9 +1175,6 @@ class sms4g extends eqLogic {
 			'Modem not connected' => __('le modem n\'est pas connecté', __FILE__),
 			'modem not connected' => __('le modem n\'est pas connecté', __FILE__),
 			'The modem is already restarting' => __('le modem redémarre déjà', __FILE__),
-			'no number for the SIM' => __('le numéro de la SIM n\'est pas renseigné', __FILE__),
-			'a test is already running' => __('un test est déjà en cours', __FILE__),
-			'the SMS stayed in the queue' => __('le SMS n\'a pas pu partir', __FILE__),
 			'the SIM does not know its number' => __('la carte SIM ne connaît pas son numéro', __FILE__),
 			'the modem did not answer' => __('le modem n\'a pas répondu', __FILE__),
 			'invalid APN' => __('APN invalide', __FILE__),
@@ -1197,9 +1194,6 @@ class sms4g extends eqLogic {
 		if (preg_match('/^the modem refused the command \((.*)\)$/', $reason, $match)) {
 			return __('le modem a refusé la commande', __FILE__) . ' (' . secureXSS($match[1]) . ')';
 		}
-		if (preg_match('/^the SMS could not be (?:sent|queued) \((.*)\)$/', $reason, $match)) {
-			return __('le SMS n\'a pas pu partir', __FILE__) . ' (' . secureXSS($match[1]) . ')';
-		}
 		return secureXSS($reason);
 	}
 
@@ -1217,48 +1211,71 @@ class sms4g extends eqLogic {
 	}
 
 	/**
-	 * Résultat d'un auto-test (le modem s'est envoyé un SMS) : écrit dans « Dernier auto-test ». Un échec est aussi
-	 * journalisé en erreur et signalé dans le centre de messages ; un test non effectué n'est qu'un avertissement.
+	 * Cause d'un auto-test dont le SMS n'est pas parti, donnée par le démon (anglais, courte) ; une erreur du modem est
+	 * affichée telle quelle, masquée et protégée des balises HTML.
+	 */
+	private static function selfTestCause($_reason) {
+		if ($_reason == 'no number for the SIM') {
+			return __('le numéro de la SIM n\'est pas renseigné', __FILE__);
+		}
+		if ($_reason == 'the SMS stayed in the queue') {
+			return __('il est toujours en attente après une minute', __FILE__);
+		}
+		if (str_starts_with($_reason, 'the SMS could not be queued (The queue of SMS is full')) {
+			return __('trop de SMS sont déjà en attente', __FILE__);
+		}
+		if (preg_match('/^the SMS could not be (?:sent|queued) \((.*)\)$/s', $_reason, $match)) {
+			return __('erreur', __FILE__) . ' : ' . secureXSS(self::maskSecrets($match[1]));
+		}
+		return self::translateReason($_reason);
+	}
+
+	/**
+	 * Résultat d'un auto-test (le modem s'est envoyé un SMS). « Dernier auto-test » reçoit un texte court, qui tient dans
+	 * l'historique du Core (127 caractères) ; le log et, pour un échec, le centre de messages donnent le détail.
 	 */
 	public static function onSelfTest($_modem, $_message, $_time) {
 		$status = isset($_message['status']) ? $_message['status'] : '';
 		$reason = isset($_message['reason']) ? (string) $_message['reason'] : '';
-		$failed = false;
 		switch ($status) {
 			case 'ok':
-				$text = __('OK', __FILE__);
-				break;
+				$_modem->checkAndUpdateCmd('self_test_result', __('OK', __FILE__), $_time);
+				log::add('sms4g', 'info', '[AUTOTEST] ' . __('OK', __FILE__));
+				message::removeByPluginLogicalId('sms4g', 'sms4gSelfTest');
+				return;
 			case 'noReception':
-				$text = __('Échec : le SMS envoyé à la SIM n\'est pas revenu', __FILE__) . ' (' . __('vérifiez que le numéro de la SIM est le bon ; certains opérateurs ne livrent pas un SMS qu\'on s\'adresse à soi-même', __FILE__) . ')';
-				$failed = true;
+				$result = __('Echec : SMS non reçu', __FILE__);
+				$detail = __('Echec : le SMS envoyé à la SIM n\'est pas revenu', __FILE__);
 				break;
 			case 'noReceipt':
-				$text = __('Échec : le SMS est revenu, mais pas son accusé de réception', __FILE__);
-				$failed = true;
+				$result = __('Echec : accusé non reçu', __FILE__);
+				$detail = __('Echec : le SMS est revenu, mais pas son accusé de réception', __FILE__);
 				break;
 			case 'skipped':
-				$text = __('Non effectué', __FILE__) . ' : ' . self::translateReason($reason);
+				// Le résultat du test en cours arrive ensuite : celui-ci n'en est pas un
+				if ($reason == 'a test is already running') {
+					log::add('sms4g', 'warning', '[AUTOTEST] ' . __('Un auto-test est déjà en cours', __FILE__));
+					return;
+				}
+				$result = __('Echec : SMS non envoyé', __FILE__);
+				$detail = __('Echec : le SMS n\'a pas été envoyé', __FILE__) . ', ' . self::selfTestCause($reason);
 				break;
 			default:
 				log::add('sms4g', 'warning', '[AUTOTEST] Résultat inconnu : ' . secureXSS($status));
 				return;
 		}
-		if ($failed && !empty($_message['restarted'])) {
-			$text .= ' — ' . __('modem redémarré', __FILE__);
+		if (!empty($_message['restarted'])) {
+			$result .= ' (' . __('redémarré', __FILE__) . ')';
+			$detail .= ', ' . __('le modem a été redémarré', __FILE__);
+		} elseif (strpos($reason, 'intervention needed') !== false) {
+			$result .= ' (' . __('persistant', __FILE__) . ')';
+			$detail .= ', ' . __('malgré un redémarrage du modem il y a moins d\'une heure', __FILE__);
 		}
-		if ($failed && strpos($reason, 'intervention needed') !== false) {
-			$text .= ' — ' . __('intervention nécessaire', __FILE__) . ' (' . __('le modem a déjà été redémarré récemment sans effet : il ne sera pas redémarré de nouveau avant une heure', __FILE__) . ')';
-		}
-		$_modem->checkAndUpdateCmd('self_test_result', $text, $_time);
-		if ($failed) {
-			log::add('sms4g', 'error', '[AUTOTEST] ' . $text);
-			message::add('sms4g', __('Auto-test SMS', __FILE__) . ' : ' . $text, '', 'sms4gSelfTest');
-		} elseif ($status == 'skipped') {
-			log::add('sms4g', 'warning', '[AUTOTEST] ' . $text);
-		} else {
-			log::add('sms4g', 'info', '[AUTOTEST] ' . $text);
-			message::removeByPluginLogicalId('sms4g', 'sms4gSelfTest');
-		}
+		$_modem->checkAndUpdateCmd('self_test_result', $result, $_time);
+		// Le message d'abord, puis la ligne d'erreur avec le même identifiant : un seul message, même si le Core en crée un
+		// pour chaque erreur (option de Jeedom)
+		message::add('sms4g', __('Auto-test SMS', __FILE__) . ' - ' . $detail, '', 'sms4gSelfTest');
+		log::add('sms4g', 'error', '[AUTOTEST] ' . $detail, 'sms4gSelfTest');
 	}
 
 	/**

@@ -125,6 +125,28 @@ class SelfTestUnitTest(unittest.TestCase):
         self.assertEqual(result.status, 'skipped')
         self.assertIn('+CMS ERROR: 500', result.reason)
 
+    def testAnSmsStillInTheQueueTellsWhyItCouldNotLeave(self):
+        selfTest = self.make(sendTimeout=0.2)
+        for event, expected in ((SmsQueued, 'the SMS could not be sent (CMS 42)'), (None, 'the SMS stayed in the queue')):
+            def submit(number, text, ref, event=event):
+                if event is not None:
+                    selfTest.intercept(event('abc', ref, OWN, 'CMS 42'))
+                return 'abc'
+
+            selfTest._submit = submit
+            result = selfTest.execute()
+            self.assertEqual((result.status, result.reason), ('skipped', expected))
+
+    def testAnSmsQueuedThenSentIsTestedAsUsual(self):
+        selfTest = self.make()
+
+        def submit(number, text, ref):
+            selfTest.intercept(SmsQueued('abc', ref, OWN, 'CMS 42'))
+            return self.submit(number, text, ref)
+
+        selfTest._submit = submit
+        self.assertEqual(selfTest.execute().status, 'ok')
+
     def testAnSmsThatCannotBeQueuedIsSkipped(self):
         selfTest = self.make()
 
@@ -173,6 +195,18 @@ class SelfTestUnitTest(unittest.TestCase):
         second = selfTest.execute()
         self.assertEqual((second.status, second.restarted, self.restarts), ('noReception', False, 1))
         self.assertIn('intervention needed', second.reason)
+
+    def testATestInterruptedByTheStopIsNotAFailure(self):
+        for scenario in (Scenario(sent=False, received=False, report=False), Scenario(received=False), Scenario(report=False)):
+            self.scenario = scenario
+            selfTest = self.make(autoRestart=True, timeout=5.0, sendTimeout=5.0)
+            thread = threading.Thread(target=selfTest.execute)
+            thread.start()
+            time.sleep(0.15)
+            selfTest.stop()
+            thread.join(2.0)
+            self.assertFalse(thread.is_alive())
+            self.assertEqual((self.results, self.restarts), ([], 0))
 
     def testNoRestartWithoutTheOption(self):
         self.scenario = Scenario(report=False)
